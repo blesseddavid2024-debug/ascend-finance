@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCEND FINANCE | Elevate Your Wealth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@300;400;600&display=swap');
+        body { font-family: 'Montserrat', sans-serif; background: #050505; color: #e0e0e0; }
+        .font-luxury { font-family: 'Cinzel', serif; }
+        .gold-text { background: linear-gradient(135deg, #d4af37 0%, #f9e29c 50%, #b8860b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .luxury-card { background: rgba(15, 15, 15, 0.95); border: 1px solid rgba(212, 175, 55, 0.2); backdrop-filter: blur(15px); }
+        .mining-circle {
+            width: 220px; height: 220px; border-radius: 50%; border: 4px solid #d4af37;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: all 0.4s ease; background: radial-gradient(circle, rgba(212,175,55,0.05) 0%, rgba(0,0,0,1) 80%);
+        }
+        .mining-active { border-color: #00ff88; box-shadow: 0 0 30px rgba(0, 255, 136, 0.3); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .active-tab { border-bottom: 2px solid #d4af37; color: #d4af37; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <nav id="navBar" class="hidden border-b border-yellow-900/30 p-4 flex justify-between items-center bg-black/95 sticky top-0 z-50">
+        <span class="font-luxury gold-text text-xl">ASCEND FINANCE</span>
+        <button onclick="location.reload()" class="text-[10px] text-red-500 border border-red-900 px-4 py-1 rounded-full uppercase font-bold">Logout</button>
+    </nav>
+
+    <section id="authPage" class="min-h-screen flex items-center justify-center p-6 bg-black">
+        <div class="luxury-card w-full max-w-md p-10 rounded-3xl text-center">
+            <h1 class="font-luxury text-4xl font-bold gold-text mb-2">ASCEND FINANCE</h1>
+            <p class="text-[9px] tracking-[0.3em] uppercase mb-8 text-gray-500">Elevate Your Wealth</p>
+            <div class="flex justify-around mb-8 border-b border-gray-800 text-xs font-bold">
+                <button id="tabLogin" onclick="switchAuth('login')" class="pb-2 active-tab">LOGIN</button>
+                <button id="tabReg" onclick="switchAuth('reg')" class="pb-2 text-gray-500">REGISTER</button>
+            </div>
+            <div class="space-y-4">
+                <input type="email" id="authEmail" placeholder="Email Address" class="w-full bg-transparent border-b border-gray-800 p-3 outline-none">
+                <input type="password" id="authPass" placeholder="Password" class="w-full bg-transparent border-b border-gray-800 p-3 outline-none">
+                <button onclick="handleAuth()" id="authSubmitBtn" class="w-full py-4 bg-[#d4af37] text-black font-bold rounded-xl uppercase text-xs mt-4">Access Vault</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="userDash" class="hidden p-6 max-w-4xl mx-auto text-center pb-24">
+        <div id="planIndicator" class="mb-4 hidden">
+            <span class="bg-yellow-900/40 border border-yellow-600 text-yellow-500 text-[9px] px-4 py-1 rounded-full font-bold uppercase tracking-widest">PLAN: <span id="currentPlanName">---</span></span>
+        </div>
+
+        <div class="flex flex-col items-center space-y-6">
+            <div id="mineCircle" onclick="startMining()" class="mining-circle">
+                <div class="text-center px-4">
+                    <p id="mineLabel" class="text-yellow-500 font-bold tracking-widest text-[11px]">START 24H MINING</p>
+                    <p id="timer" class="text-3xl font-mono text-white mt-2 hidden">24:00:00</p>
+                    <p id="liveRate" class="text-[10px] text-green-500 mt-1 hidden font-bold tracking-widest">+₦0.0000/SEC</p>
+                </div>
+            </div>
+
+            <div class="luxury-card px-10 py-6 rounded-2xl w-full max-w-md">
+                <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Live Portfolio Balance</p>
+                <p class="text-4xl font-luxury text-white">₦<span id="balance">0.0000</span></p>
+            </div>
+
+            <div class="w-full max-w-md luxury-card p-4 rounded-xl text-left">
+                <p class="text-yellow-500 text-[9px] font-bold uppercase mb-2">Your Referral Link</p>
+                <div class="flex gap-2 mb-3">
+                    <input type="text" id="refLink" readonly class="flex-grow bg-black border border-gray-800 p-2 rounded text-[10px] text-gray-400 outline-none">
+                    <button onclick="copyToClipboard('refLink')" class="bg-zinc-800 text-white px-3 rounded text-[10px] uppercase">Copy</button>
+                </div>
+                <p class="text-[10px] text-gray-500 italic">Invited Friends: <span id="refCount" class="text-white">0</span></p>
+            </div>
+
+            <div id="activationZone" class="w-full max-w-md luxury-card p-4 rounded-xl">
+                <div class="flex gap-2">
+                    <input type="text" id="activationCode" placeholder="Paste Activation Code" class="flex-grow bg-black border border-gray-800 p-3 rounded text-yellow-500 text-xs outline-none">
+                    <button onclick="activatePackage()" class="bg-white text-black font-bold px-6 rounded text-[10px] uppercase">Activate</button>
+                </div>
+            </div>
+
+            <div class="w-full max-w-md text-left">
+                <h3 class="gold-text font-luxury text-sm mb-4 uppercase tracking-widest">Investment Packages</h3>
+                <div class="grid grid-cols-1 gap-3" id="packageList">
+                    <div class="pkg-card p-4 rounded-xl flex justify-between items-center bg-zinc-900/50 border border-zinc-800">
+                        <div><p class="text-white font-bold text-sm">Small Package</p><p class="text-[10px] text-gray-500">ROI: ₦3,000</p><p class="gold-text font-bold text-sm">₦990</p></div>
+                        <button onclick="buyPkg('Small', '990')" class="bg-white text-black text-[9px] font-bold px-4 py-2 rounded uppercase">Select</button>
+                    </div>
+                    </div>
+            </div>
+            <button onclick="showSection('withdrawPage')" class="text-yellow-700 text-[10px] uppercase font-bold underline py-4">Request Withdrawal</button>
+        </div>
+    </section>
+
+    <section id="adminPanel" class="hidden p-6 max-w-5xl mx-auto">
+        <h2 class="font-luxury text-2xl gold-text mb-8 text-center uppercase">Ascend Admin</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="luxury-card p-6 rounded-2xl">
+                <h3 class="text-yellow-500 text-xs font-bold mb-4 uppercase">Generate VIP Code</h3>
+                <select id="adminPkgVal" class="w-full bg-black border border-gray-800 p-3 mb-4 rounded text-sm text-white">
+                    <option value="3000|SMALL PACKAGE">Small (₦3k)</option>
+                    <option value="4000|MINI PACKAGE">Mini (₦4k)</option>
+                    <option value="6000|SILVER PACKAGE">Silver (₦6k)</option>
+                    <option value="10000|GOLD PACKAGE">Gold (₦10k)</option>
+                    <option value="15000|BIG PACKAGE">Big (₦15k)</option>
+                    <option value="20000|PLATINUM PACKAGE">Platinum (₦20k)</option>
+                    <option value="50000|MASSIVE PACKAGE">Massive (₦50k)</option>
+                </select>
+                <button onclick="generateCode()" class="w-full py-3 bg-yellow-600 text-black font-bold rounded text-[10px] uppercase">Generate Code</button>
+                <div id="codeResultArea" class="hidden mt-4">
+                    <div id="codeDisplay" class="p-3 border border-dashed border-green-500 text-center text-xl text-green-400 font-mono mb-2">---</div>
+                    <button onclick="copyGeneratedCode()" class="w-full py-2 bg-zinc-800 text-white text-[9px] uppercase font-bold rounded">Copy Code</button>
+                </div>
+            </div>
+            <div class="luxury-card p-6 rounded-2xl">
+                <h3 class="text-yellow-500 text-xs font-bold mb-4 uppercase">User Email Management</h3>
+                <div id="adminUserList" class="space-y-3"></div>
+            </div>
+        </div>
+        <button onclick="location.reload()" class="w-full text-center text-gray-700 text-[10px] mt-12 uppercase underline">Logout Admin</button>
+    </section>
+
+    <section id="withdrawPage" class="hidden p-8 max-w-md mx-auto">
+        <h2 class="font-luxury text-3xl gold-text mb-6 text-center">Withdrawal</h2>
+        <div class="space-y-4 luxury-card p-6 rounded-2xl">
+            <input type="text" id="bankName" placeholder="Bank Name" class="w-full bg-transparent border-b border-gray-800 p-3 outline-none">
+            <input type="number" id="accNum" placeholder="Account Number" class="w-full bg-transparent border-b border-gray-800 p-3 outline-none">
+            <input type="text" id="accName" placeholder="Account Name" class="w-full bg-transparent border-b border-gray-800 p-3 outline-none">
+            <input type="number" id="withdrawAmt" placeholder="Amount (Min ₦5,000)" class="w-full bg-transparent border-b border-gray-800 p-3 outline-none">
+            <button onclick="processWithdraw()" class="w-full py-4 bg-yellow-600 text-black font-bold rounded-xl text-xs uppercase">Submit Request</button>
+        </div>
+        <button onclick="showSection('userDash')" class="w-full text-center text-gray-700 text-[10px] mt-8 uppercase underline">Back to Dashboard</button>
+    </section>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem('af_users')) || [];
+        let activeCodes = JSON.parse(localStorage.getItem('af_codes')) || [];
+        let currentUser = null;
+        let authMode = 'login';
+        let miningTicker = null;
+
+        // Auto-fill Referral if in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const refBy = urlParams.get('ref');
+
+        function switchAuth(mode) {
+            authMode = mode;
+            document.getElementById('tabLogin').className = mode === 'login' ? 'pb-2 active-tab' : 'pb-2 text-gray-500';
+            document.getElementById('tabReg').className = mode === 'reg' ? 'pb-2 active-tab' : 'pb-2 text-gray-500';
+            document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Access Vault' : 'Register Account';
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('authEmail').value;
+            const pass = document.getElementById('authPass').value;
+            
+            if (email === "bravedude28@gmail.com" && pass === "heavenlyfather1") { 
+                renderAdmin(); showSection('adminPanel'); return; 
+            }
+            
+            if (authMode === 'reg') {
+                if (users.find(u => u.email === email)) return alert("User exists.");
+                users.push({ 
+                    email, pass, balance: 0, hasPackage: false, returnAmt: 0, 
+                    planName: '', lastMineStart: null, isBlocked: false,
+                    referredBy: refBy || null, refCount: 0 
+                });
+                if(refBy) {
+                    let boss = users.find(u => u.email === refBy);
+                    if(boss) boss.refCount = (boss.refCount || 0) + 1;
+                }
+                save(); alert("Success! Please Login."); switchAuth('login');
+            } else {
+                let user = users.find(u => u.email === email && u.pass === pass);
+                if (!user || user.isBlocked) return alert("Invalid or Blocked.");
+                currentUser = user; loadUserDash(); showSection('userDash');
+            }
+        }
+
+        function loadUserDash() {
+            document.getElementById('balance').innerText = currentUser.balance.toFixed(4);
+            document.getElementById('refLink').value = window.location.origin + window.location.pathname + "?ref=" + currentUser.email;
+            document.getElementById('refCount').innerText = currentUser.refCount || 0;
+            
+            if (currentUser.hasPackage) {
+                document.getElementById('planIndicator').classList.remove('hidden');
+                document.getElementById('currentPlanName').innerText = currentUser.planName;
+                document.getElementById('activationZone').classList.add('hidden');
+            }
+            checkMiningStatus();
+            renderPackages();
+        }
+
+        function renderPackages() {
+            const pkgs = [
+                {n:'Small', p:'990', r:'3,000'}, {n:'Mini', p:'1,800', r:'4,000'},
+                {n:'Silver', p:'3,000', r:'6,000'}, {n:'Gold', p:'5,000', r:'10,000'},
+                {n:'Big', p:'7,000', r:'15,000'}, {n:'Platinum', p:'10,000', r:'20,000'},
+                {n:'Massive', p:'20,000', r:'50,000'}
+            ];
+            document.getElementById('packageList').innerHTML = pkgs.map(k => `
+                <div class="pkg-card p-4 rounded-xl flex justify-between items-center bg-zinc-900/50 border border-zinc-800">
+                    <div><p class="text-white font-bold text-sm">${k.n} Package</p><p class="text-[10px] text-gray-500">ROI: ₦${k.r}</p><p class="gold-text font-bold text-sm">₦${k.p}</p></div>
+                    <button onclick="buyPkg('${k.n}', '${k.p}')" class="bg-white text-black text-[9px] font-bold px-4 py-2 rounded uppercase">Select</button>
+                </div>`).join('');
+        }
+
+        function generateCode() {
+            const valData = document.getElementById('adminPkgVal').value.split('|');
+            const code = "AC-" + Math.random().toString(36).substring(2, 9).toUpperCase();
+            activeCodes.push({ code, val: parseInt(valData[0]), name: valData[1], used: false });
+            saveCodes(); 
+            document.getElementById('codeDisplay').innerText = code;
+            document.getElementById('codeResultArea').classList.remove('hidden');
+        }
+
+        function copyGeneratedCode() {
+            const code = document.getElementById('codeDisplay').innerText;
+            navigator.clipboard.writeText(code);
+            alert("Code Copied!");
+        }
+
+        function copyToClipboard(id) {
+            const val = document.getElementById(id);
+            val.select();
+            document.execCommand("copy");
+            alert("Copied to clipboard!");
+        }
+
+        function startMining() {
+            if (!currentUser.hasPackage) return alert("Activate first.");
+            if (currentUser.lastMineStart && (Date.now() - currentUser.lastMineStart < 24 * 3600 * 1000)) return;
+            currentUser.lastMineStart = Date.now();
+            updateUser(); startUIMining(24 * 3600 * 1000);
+        }
+
+        function startUIMining(msLeft) {
+            clearInterval(miningTicker);
+            document.getElementById('mineCircle').classList.add('mining-active');
+            document.getElementById('mineLabel').classList.add('hidden');
+            document.getElementById('timer').classList.remove('hidden');
+            document.getElementById('liveRate').classList.remove('hidden');
+            const earningsPerSec = (currentUser.returnAmt / 31 / 24 / 3600);
+            document.getElementById('liveRate').innerText = `+₦${earningsPerSec.toFixed(5)}/SEC`;
+            miningTicker = setInterval(() => {
+                const remaining = (24 * 3600 * 1000) - (Date.now() - currentUser.lastMineStart);
+                if (remaining <= 0) { stopMining(); } else {
+                    currentUser.balance += earningsPerSec;
+                    document.getElementById('balance').innerText = currentUser.balance.toFixed(4);
+                    let s = Math.floor(remaining / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+                    document.getElementById('timer').innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+                    updateUser();
+                }
+            }, 1000);
+        }
+
+        function stopMining() {
+            clearInterval(miningTicker);
+            document.getElementById('mineCircle').classList.remove('mining-active');
+            document.getElementById('mineLabel').classList.remove('hidden');
+            document.getElementById('timer').classList.add('hidden');
+            document.getElementById('liveRate').classList.add('hidden');
+        }
+
+        function activatePackage() {
+            const input = document.getElementById('activationCode').value.toUpperCase();
+            const idx = activeCodes.findIndex(c => c.code === input && !c.used);
+            if (idx !== -1) {
+                currentUser.hasPackage = true;
+                currentUser.returnAmt = activeCodes[idx].val;
+                currentUser.planName = activeCodes[idx].name;
+                activeCodes[idx].used = true;
+                saveCodes(); updateUser(); loadUserDash();
+                alert("Activated: " + currentUser.planName);
+            } else { alert("Invalid or Expired Code."); }
+        }
+
+        function checkMiningStatus() {
+            if (!currentUser.lastMineStart) return;
+            const elapsed = Date.now() - currentUser.lastMineStart;
+            if (elapsed < 24 * 3600 * 1000) startUIMining(24 * 3600 * 1000 - elapsed);
+        }
+
+        function renderAdmin() {
+            document.getElementById('adminUserList').innerHTML = users.map((u, i) => `
+                <div class="flex justify-between items-center bg-black/50 p-3 rounded border border-gray-900">
+                    <span class="text-[10px] ${u.isBlocked ? 'text-red-500 line-through' : 'text-gray-300'}">${u.email}</span>
+                    <div class="flex gap-4"><i onclick="blockUser(${i}, true)" class="fas fa-ban text-red-700 cursor-pointer"></i><i onclick="blockUser(${i}, false)" class="fas fa-check-circle text-green-600 cursor-pointer"></i></div>
+                </div>`).join('');
+        }
+
+        function blockUser(i, s) { users[i].isBlocked = s; save(); renderAdmin(); }
+        function save() { localStorage.setItem('af_users', JSON.stringify(users)); }
+        function saveCodes() { localStorage.setItem('af_codes', JSON.stringify(activeCodes)); }
+        function updateUser() { const i = users.findIndex(u => u.email === currentUser.email); if(i!==-1){users[i]=currentUser; save();} }
+        function showSection(id) { document.querySelectorAll('section').forEach(s => s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.getElementById('navBar').classList.toggle('hidden', id === 'authPage' || id === 'adminPanel'); }
+        function buyPkg(n, p) { window.open(`https://wa.me/2348146281207?text=I+want+to+buy+${n}+Package+from+Ascend+Finance+for+N${p}`); }
+        
+        function processWithdraw() {
+            const amt = parseFloat(document.getElementById('withdrawAmt').value);
+            if (amt < 5000 || amt > currentUser.balance) return alert("Invalid Amount.");
+            currentUser.balance -= amt; updateUser(); loadUserDash(); showSection('userDash'); alert("Withdrawal Request Submitted to Ascend Finance.");
+        }
+    </script>
+</body>
+</html>
